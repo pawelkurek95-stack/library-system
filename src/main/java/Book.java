@@ -4,12 +4,14 @@ public class Book {
     String author;
     User borrowedBook;
     Status status;
+    int userID;
 
     public Book(String title, String author) {
 
         this.title = title;
         this.author = author;
         this.status = Status.AVAILABLE;
+
     }
 
     public String getBookName(){

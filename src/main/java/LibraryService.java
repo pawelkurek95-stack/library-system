@@ -1,17 +1,51 @@
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Scanner;
 
 
 public class LibraryService {
 
-   private Library library;
+    private Library library;
+    
 
    public LibraryService(Library library){
        this.library = library;
-
+       loadDatabase();
    }
+
+
+public void loadDatabase(){
+    String sql = "SELECT id, title, author, status, user_id FROM books";
+    String sql2 = "SELECT name FROM users";
+    try (Connection conn = Database.getConnection();
+         Statement stmt1 = conn.createStatement();
+         Statement stmt2 = conn.createStatement();
+         ResultSet rsBooks = stmt1.executeQuery(sql);
+         ResultSet rsUsers = stmt2.executeQuery(sql2)) {
+        while (rsBooks.next()) {
+          // addBook(rsBooks.getString("title"), rsBooks.getString("author"));
+            Book book = new Book(rsBooks.getString("title"), rsBooks.getString("author"));
+            book.status = Status.valueOf(rsBooks.getString("status"));
+            library.returnBooks().add(book);
+        }
+        while(rsUsers.next()){
+            addUser(rsUsers.getString("name"));
+
+        }
+        System.out.println("Loaded " + library.books.size() + " books from database.");
+        System.out.println("Loaded " + library.users.size() + " users from database.");
+
+    }
+  catch (SQLException e) {
+        e.printStackTrace();
+    }
+}
+
 
     public void addUser(String name)
     {
@@ -102,7 +136,6 @@ public class LibraryService {
         for(Book book: library.returnBooks()){
             if(book.getAvailability()== Status.BORROWED){
 
-                System.out.println(book.getBookName());
                 String status = book.status == Status.AVAILABLE
                         ?"Avalable"
                         :"Borrowed";
