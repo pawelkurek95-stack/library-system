@@ -1,3 +1,4 @@
+import java.sql.SQLException;
 import java.util.Scanner;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
@@ -75,13 +76,14 @@ public class Main {
         System.out.println("8 Exit");
         System.out.println("Enter number:");
     }
-    private static void handleAddBook(Library library){
+    private static void handleAddBook(Library library) {
         System.out.println("Title of the book:");
         String title = scanner.nextLine();
         System.out.println("Author of the book:" + title);
         String author= scanner.nextLine();
         System.out.println("Second value "+ author);
         libraryService.addBook(title, author);
+
     }
     private static void handleBorrowedBooks(Library library){
         System.out.println("Name of user:");
@@ -96,6 +98,7 @@ public class Main {
             return;
         }
         libraryService.findUser(name).borrowBook(book);
+        libraryService.borrowBookInDatabase(name,bookName);
     }
     private static void handleReturnedBooks(Library library){
         System.out.println("Name of user:");
@@ -104,5 +107,6 @@ public class Main {
         String bookTitle = scanner.nextLine();
         libraryService.returnBook(bookTitle,userName);
         System.out.println("Book returned");
+        libraryService.returnBookInDatabase(bookTitle,userName);
     }
 }

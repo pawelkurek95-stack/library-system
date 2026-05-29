@@ -2,10 +2,17 @@ import java.util.ArrayList;
 
 public class User {
     String name;
+    Integer userID;
     ArrayList<Book> borrowedBooks = new ArrayList<>();
 
-    public User(String name){
+    public User(String name)
+    {
         this.name = name;
+    }
+    public User(String name, Integer userID)
+    {
+        this.name = name;
+        this.userID = userID;
     }
     public String returnName(){
         return name;

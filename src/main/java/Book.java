@@ -4,7 +4,7 @@ public class Book {
     String author;
     User borrowedBook;
     Status status;
-    int userID;
+    Integer userID;
 
     public Book(String title, String author) {
 
@@ -13,7 +13,14 @@ public class Book {
         this.status = Status.AVAILABLE;
 
     }
+    public Book(String title, String author, Integer userID) {
 
+        this.title = title;
+        this.author = author;
+        this.status = Status.AVAILABLE;
+        this.userID= userID;
+
+    }
     public String getBookName(){
 
         return title;
