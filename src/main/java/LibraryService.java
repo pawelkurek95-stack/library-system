@@ -2,6 +2,8 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 
@@ -9,10 +11,14 @@ public class LibraryService {
 
     private Library library;
     private final Connection conn;
+    private BookRepository bookRep;
+    private UserRepository userRep;
 
     public LibraryService(Library library) {
         try {
             this.conn = Database.getConnection();
+            this.bookRep = new BookRepository(conn);
+            this.userRep = new UserRepository(conn);
         } catch (SQLException e) {
             throw new RuntimeException("Failed to connect to database", e);
         }
@@ -20,47 +26,29 @@ public class LibraryService {
         loadDatabase();
     }
 
-
     public void loadDatabase() {
-        String sql = "SELECT id, title, author, status, user_id FROM books";
-        String sql2 = "SELECT id, name FROM users";
-        try (
-                Statement stmt1 = conn.createStatement();
-                Statement stmt2 = conn.createStatement();
-                ResultSet rsBooks = stmt1.executeQuery(sql);
-                ResultSet rsUsers = stmt2.executeQuery(sql2)) {
-
-            while (rsUsers.next()) {
-                addUser2(rsUsers.getString("name"), rsUsers.getInt("id"));
-            }
-
-            while (rsBooks.next()) {
-                int rawUserId = rsBooks.getInt("user_id");
-                Integer userId = rsBooks.wasNull() ? null : rawUserId;
-
-                // addBook(rsBooks.getString("title"), rsBooks.getString("author"));
-                Book book = new Book(rsBooks.getString("title"), rsBooks.getString("author"), userId);
-                book.status = Status.valueOf(rsBooks.getString("status"));
-                library.returnBooks().add(book);
-                if (rawUserId != 0) {
-                    for (User user : library.users) {
-                        if (user.userID == rawUserId) {
-                            user.borrowBook(book);
-                        }
+        List<User> users = userRep.loadAllUsers();
+        List<Book> books = bookRep.loadBooks();
+        for (User user : users) {
+            addUser2(user.returnName(), user.returnID());
+        }
+        for (Book book : books) {
+            //addBook(book.getBookName(), book.getAuthor());
+            library.returnBooks().add(book);
+            if ( book.getUserID() != null && book.getUserID() != 0 ) {
+                for (User user : library.users) {
+                    if (user.userID.equals(book.getUserID())) {
+                        user.borrowBook(book);
                     }
-
                 }
             }
-            System.out.println("Loaded " + library.books.size() + " books from database.");
-            System.out.println("Loaded " + library.users.size() + " users from database.");
-
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
+        System.out.println("Loaded " + library.books.size() + " books from database.");
+        System.out.println("Loaded " + library.users.size() + " users from database.");
     }
 
+    public void addUser(String name) throws SQLException {
 
-    public void addUser(String name) {
         for (User user : library.returnUsers()) {
             if (user.returnName().equals(name)) {
 
@@ -68,7 +56,15 @@ public class LibraryService {
                 return;
             }
         }
-        library.returnUsers().add(new User(name));
+        User newUser = new User(name);
+
+        newUser = userRep.addUserToDatabase(newUser);
+        if (newUser == null) {
+            System.out.println("Could not add user");
+            return;
+        }
+
+        library.returnUsers().add(newUser);
     }
 
     public void addUser2(String name, int ID) {
@@ -148,7 +144,7 @@ public class LibraryService {
         Book b = new Book(title, author);
         library.returnBooks().add(b);
         try {
-            addBookToDatabase(title, author);
+            bookRep.addBookToDatabase(title, author);
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -169,6 +165,13 @@ public class LibraryService {
                 System.out.printf("%-28s | %s%n", book.title, status);
             }
         }
+    }
+    public void borrowBookInDatabase(String name, String title) {
+        bookRep.borrowBookInDatabase(name,title );
+    }
+
+    public void returnBookInDatabase(String bookTitle, String userName){
+        bookRep.returnBookInDatabase(bookTitle,userName);
     }
 
     public void listBooks() {
@@ -198,104 +201,6 @@ public class LibraryService {
         return null;
     }
 
-    public void addBookToDatabase(String title, String author) throws SQLException {
-        String sql = "INSERT INTO books(title, author) VALUES (?, ?) ";
-        PreparedStatement stmt = conn.prepareStatement(sql);
-        stmt.setString(1, title);
-        stmt.setString(2, author);
-        stmt.executeUpdate();
 
-    }
 
-    public void addUserToDatabase(String name) throws SQLException {
-        String sql = "INSERT INTO user(name) VALUES (?)";
-        PreparedStatement stmt = conn.prepareStatement(sql);
-        stmt.setString(1, name);
-        stmt.executeUpdate();
-
-    }
-
-    public void borrowBookInDatabase(String name, String title)  {
-        String findUserSql = "SELECT id FROM users WHERE name = ?";
-        String findBookSql = "SELECT id, status FROM books WHERE title = ?";
-        String updateBookSql = "UPDATE books SET status = ?, user_id = ? WHERE id = ?";
-
-        try (
-                PreparedStatement findUserStmt = conn.prepareStatement(findUserSql);
-                PreparedStatement findBookStmt = conn.prepareStatement(findBookSql);
-                PreparedStatement updateBookStmt = conn.prepareStatement(updateBookSql)
-        ) {
-            findUserStmt.setString(1, name);
-            ResultSet userRs = findUserStmt.executeQuery();
-
-            if (!userRs.next()) {
-                System.out.println("User not found");
-                return;
-            }
-
-            int userId = userRs.getInt("id");
-
-            findBookStmt.setString(1, title);
-            ResultSet bookRs = findBookStmt.executeQuery();
-
-            if (!bookRs.next()) {
-                System.out.println("Book not found");
-                return;
-            }
-
-            int bookId = bookRs.getInt("id");
-            String status = bookRs.getString("status");
-
-            if ("BORROWED".equals(status)) {
-                System.out.println("Book already borrowed");
-                return;
-            }
-
-            updateBookStmt.setString(1, Status.BORROWED.name());
-            updateBookStmt.setInt(2, userId);
-            updateBookStmt.setInt(3, bookId);
-
-            int rowsUpdated = updateBookStmt.executeUpdate();
-
-            if (rowsUpdated == 1) {
-                System.out.println("Book borrowed in database");
-            } else {
-                System.out.println("Borrow failed");
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void returnBookInDatabase(String bookTitle, String userName) {
-        String sql = """
-            
-                UPDATE books
-                            SET user_id = NULL, status = ?
-                            WHERE title = ?
-            AND user_id = (SELECT id FROM users WHERE
-                name = ?)
-            """;
-
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, Status.AVAILABLE.name());
-            ps.setString(2, bookTitle);
-            ps.setString(3, userName);
-
-            int rowsUpdated = ps.executeUpdate();
-
-            if (rowsUpdated == 1) {
-                System.out.println("Book returned in database");
-            } else {
-                System.out.println("Book not found or not borrowed by this user");
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-
-    }
-
-}
 }

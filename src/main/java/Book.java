@@ -1,10 +1,11 @@
 public class Book {
-
+    Integer id;
     String title;
     String author;
     User borrowedBook;
     Status status;
     Integer userID;
+    User borrowedUser;
 
     public Book(String title, String author) {
 
@@ -21,13 +22,21 @@ public class Book {
         this.userID= userID;
 
     }
-    public String getBookName(){
+    public Book(Integer id,String title, String author,Status status, Integer userID) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+        this.status = status;
+        this.userID= userID;
 
-        return title;
     }
+    public Integer getId() {return id;}
+    public String getBookName(){return title;}
+    public String getAuthor(){return author;}
     public Status getAvailability(){
         return status;
     }
+    public Integer getUserID(){return userID;}
 
    public void borrowed(User user){
 

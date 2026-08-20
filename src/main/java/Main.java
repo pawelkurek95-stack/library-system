@@ -12,14 +12,12 @@ public class Main {
 
         Library library = new Library();
         libraryService =new LibraryService(library);
-      //   library.addBook("Dune", "ww");
-      //  library.addBook("The Hobbit", "ww");
+
         while(true) {
             showMenu();
             if (scanner.hasNextInt()) {
                 int input = scanner.nextInt();
                 scanner.nextLine();
-               // int input = Integer.parseInt(scanner.nextLine());
                 if (input >= 1 && input <= 8) {
                     switch (input) {
                         case 1:
@@ -85,10 +83,15 @@ public class Main {
         libraryService.addBook(title, author);
 
     }
-    private static void handleBorrowedBooks(Library library){
+    private static void handleBorrowedBooks(Library library) {
         System.out.println("Name of user:");
         String name= scanner.nextLine();
-        libraryService.addUser(name);
+        try {
+            libraryService.addUser(name);
+        } catch (SQLException e) {
+            System.out.println("Could not access database.");
+            return;
+        }
         System.out.println("Title of the book:");
         String bookName = scanner.nextLine();
         Book book = libraryService.findBook(bookName);

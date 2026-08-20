@@ -9,6 +9,12 @@ public class Database {
     private static final String USER = "pawel";
     private static final String PASSWORD = "password123";
 
+    private final Connection conn;
+
+    public Database(Connection conn) {
+        this.conn = conn;
+    }
+
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
