@@ -94,14 +94,7 @@ public class Main {
         }
         System.out.println("Title of the book:");
         String bookName = scanner.nextLine();
-        Book book = libraryService.findBook(bookName);
-        User foundUser = libraryService.findUser(name);
-        if (book == null|| foundUser == null) {
-            System.out.println("Book or User not found");
-            return;
-        }
-        libraryService.findUser(name).borrowBook(book);
-        libraryService.borrowBookInDatabase(name,bookName);
+        libraryService.borrowBook(name,bookName);
     }
     private static void handleReturnedBooks(Library library){
         System.out.println("Name of user:");
@@ -110,6 +103,6 @@ public class Main {
         String bookTitle = scanner.nextLine();
         libraryService.returnBook(bookTitle,userName);
         System.out.println("Book returned");
-        libraryService.returnBookInDatabase(bookTitle,userName);
+
     }
 }

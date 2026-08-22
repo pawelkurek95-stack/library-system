@@ -35,7 +35,7 @@ public class LibraryService {
         for (Book book : books) {
             //addBook(book.getBookName(), book.getAuthor());
             library.returnBooks().add(book);
-            if ( book.getUserID() != null && book.getUserID() != 0 ) {
+            if (book.getUserID() != null && book.getUserID() != 0) {
                 for (User user : library.users) {
                     if (user.userID.equals(book.getUserID())) {
                         user.borrowBook(book);
@@ -137,6 +137,7 @@ public class LibraryService {
 
         findBook(book).returned();
         findUser(user).removeBook(book);
+        bookRep.returnBookInDatabase(book, user);
 
     }
 
@@ -166,13 +167,20 @@ public class LibraryService {
             }
         }
     }
-    public void borrowBookInDatabase(String name, String title) {
-        bookRep.borrowBookInDatabase(name,title );
+
+    public void borrowBook(String name, String title) {
+        Book book = findBook(title);
+        User foundUser = findUser(name);
+        if (book == null || foundUser == null) {
+            System.out.println("Book or User not found");
+            return;
+        }
+
+        foundUser.borrowBook(book);
+        bookRep.borrowBookInDatabase(name, title);
+
     }
 
-    public void returnBookInDatabase(String bookTitle, String userName){
-        bookRep.returnBookInDatabase(bookTitle,userName);
-    }
 
     public void listBooks() {
         for (int i = 0; i < library.returnBooks().size(); i++) {
@@ -201,6 +209,43 @@ public class LibraryService {
         return null;
     }
 
+    public boolean deleteBook(int bookId) throws SQLException {
+        Book book = bookRep.findById(bookId);
 
+        if (book == null) {
+            return false;
+        }
 
+        boolean deleted = bookRep.deleteBookById(bookId);
+
+        if (deleted) {
+            library.returnBooks().removeIf(book1 -> book1.getId().equals(bookId));
+        }
+
+        return deleted;
+    }
+
+    public boolean updateBook(Book book) throws SQLException {
+
+        for (Book existingBook : library.returnBooks()) {
+
+            if (existingBook.getId().equals(book.getId())) {
+
+                if (!bookRep.updateBook(book)) {
+                    return false;
+                }
+
+                existingBook.status = book.status;
+                existingBook.title = book.title;
+                existingBook.author = book.author;
+                existingBook.borrowedBook = book.borrowedBook;
+                existingBook.userID = book.userID;
+                existingBook.borrowedUser = book.borrowedUser;
+
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
