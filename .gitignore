@@ -3,6 +3,8 @@ out/
 !**/src/main/**/out/
 !**/src/test/**/out/
 .kotlin
+.idea/
+*.iml 
 
 ### Eclipse ###
 .apt_generated
@@ -15,6 +17,11 @@ out/
 bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
+
+### Maven ###
+target/
+*.class
+dependency-reduced-pom.xml
 
 ### NetBeans ###
 /nbproject/private/
