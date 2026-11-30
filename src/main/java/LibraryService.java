@@ -4,6 +4,7 @@ import java.io.PrintWriter;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Scanner;
 
 
@@ -141,15 +142,22 @@ public class LibraryService {
 
     }
 
-    public void addBook(String title, String author) {
-        Book b = new Book(title, author);
-        library.returnBooks().add(b);
+    public Book addBook(String title, String author) {
+
         try {
-            bookRep.addBookToDatabase(title, author);
+            int id = bookRep.addBookToDatabase(title, author);
+
+            Book b = new Book(id, title, author, Status.AVAILABLE, null);
+
+            library.returnBooks().add(b);
+
+            System.out.println("Book added");
+
+            return b;
+
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        System.out.println("Book added");
     }
 
     public void showBorrowedBooks() {
@@ -219,7 +227,7 @@ public class LibraryService {
         boolean deleted = bookRep.deleteBookById(bookId);
 
         if (deleted) {
-            library.returnBooks().removeIf(book1 -> book1.getId().equals(bookId));
+            library.returnBooks().removeIf(book1 -> Objects.equals(book1.getId(), bookId));
         }
 
         return deleted;
@@ -229,7 +237,7 @@ public class LibraryService {
 
         for (Book existingBook : library.returnBooks()) {
 
-            if (existingBook.getId().equals(book.getId())) {
+            if (Objects.equals(existingBook.getId(), book.getId())) {
 
                 if (!bookRep.updateBook(book)) {
                     return false;

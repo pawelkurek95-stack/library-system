@@ -6,8 +6,8 @@ import java.sql.SQLException;
 public class Database {
 
     private static final String URL = "jdbc:postgresql://localhost:5432/librarydb";
-    private static final String USER = "pawel";
-    private static final String PASSWORD = "password123";
+    private static final String USER = System.getenv("DB_USERNAME");
+    private static final String PASSWORD = System.getenv("DB_PASSWORD");
 
     private final Connection conn;
 

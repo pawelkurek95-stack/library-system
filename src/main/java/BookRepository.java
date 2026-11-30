@@ -75,13 +75,20 @@ import java.util.List;
 
 
  */
-    public void addBookToDatabase(String title, String author) throws SQLException {
+
+    public int addBookToDatabase(String title, String author) throws SQLException {
         String sql = "INSERT INTO books(title, author) VALUES (?, ?) ";
-        PreparedStatement stmt = conn.prepareStatement(sql);
+        PreparedStatement stmt = conn.prepareStatement(sql,Statement.RETURN_GENERATED_KEYS);
         stmt.setString(1, title);
         stmt.setString(2, author);
         stmt.executeUpdate();
+        ResultSet keys = stmt.getGeneratedKeys();
 
+        if (keys.next()) {
+            int id = keys.getInt(1);
+            return id;
+        }
+        throw new SQLException("Failed to retrieve generated ID");
     }
 
     public void borrowBookInDatabase(String name, String title)  {
@@ -231,7 +238,7 @@ import java.util.List;
         }
 
         public boolean updateBook(Book book) throws SQLException {
-        String sql = "UPDATE books SET title = ?, author = ?, status = ?, user_id = ? WHERE id = ?";
+        String sql = "UPDATE books SET title = ?, author = ?, status = ?::book_status, user_id = ? WHERE id = ?";
         PreparedStatement updateBookStmt = conn.prepareStatement(sql);
         updateBookStmt.setString(1, book.title);
         updateBookStmt.setString(2, book.author);
