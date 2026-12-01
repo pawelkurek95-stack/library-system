@@ -1,0 +1,1 @@
+TRUNCATE TABLE public.books, public.users RESTART IDENTITY;
