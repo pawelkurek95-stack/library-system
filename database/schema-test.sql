@@ -1,0 +1,21 @@
+CREATE TYPE public.book_status AS ENUM (
+    'AVAILABLE',
+    'BORROWED'
+);
+
+CREATE TABLE public.users (
+                              id SERIAL PRIMARY KEY,
+                              name VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE public.books (
+                              id SERIAL PRIMARY KEY,
+                              title VARCHAR(255) NOT NULL,
+                              author VARCHAR(255) NOT NULL,
+                              status public.book_status NOT NULL DEFAULT 'AVAILABLE',
+                              user_id INTEGER,
+
+                              CONSTRAINT books_user_id_fkey
+                                  FOREIGN KEY (user_id)
+                                      REFERENCES public.users(id)
+);
