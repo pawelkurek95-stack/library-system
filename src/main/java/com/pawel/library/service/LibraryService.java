@@ -1,6 +1,7 @@
 package com.pawel.library.service;
 
 import com.pawel.library.Book;
+import com.pawel.library.Status;
 import com.pawel.library.User;
 import com.pawel.library.repository.BookRepository;
 import com.pawel.library.repository.UserRepository;
@@ -38,6 +39,8 @@ public class LibraryService {
     }
 
     public Book addBook(Book book) {
+
+        book.setAvailability(Status.AVAILABLE);
         return bookRepository.save(book);
     }
 
