@@ -1,6 +1,7 @@
 package com.pawel.library.controller;
 
 import com.pawel.library.Book;
+import com.pawel.library.dto.CreateBookRequest;
 import com.pawel.library.service.LibraryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -29,10 +30,13 @@ public class BookController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Book addBook(@RequestBody Book book) {
-        return libraryService.addBook(book);
-    }
+    public Book addBook(@RequestBody CreateBookRequest request) {
 
+        return libraryService.addBook(
+                request.title(),
+                request.author()
+        );
+    }
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteBook(@PathVariable Integer id) {

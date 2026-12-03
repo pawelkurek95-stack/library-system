@@ -120,12 +120,16 @@ class BookControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                             {
-                                "bookName": "Test Book",
+                                "title": "Test Book",
                                 "author": "Test Author"
                             }
                             """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.bookName").value("Test Book"));
+                .andExpect(jsonPath("$.bookName").value("Test Book"))
+                .andExpect(jsonPath("$.author").value("Test Author"))
+                .andExpect(jsonPath("$.availability").value("AVAILABLE"))
+                .andExpect(jsonPath("$.borrowedBy").isEmpty())
+                .andExpect(jsonPath("$.id").isNumber());
 
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM public.books",
@@ -134,6 +138,7 @@ class BookControllerTest {
 
         assertEquals(11, count);
     }
+
     @Test
     void shouldUpdateBook() throws Exception {
 

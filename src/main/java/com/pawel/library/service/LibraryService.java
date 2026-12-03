@@ -37,12 +37,16 @@ public class LibraryService {
                 "Book not found with ID: " + id
         ));
     }
+    public Book addBook(String title, String author) {
 
-    public Book addBook(Book book) {
-
-        book.setAvailability(Status.AVAILABLE);
+        Book book = new Book(title, author);
+        //book.setAvailability(Status.AVAILABLE);
         return bookRepository.save(book);
     }
+
+
+
+
 
     public void deleteBook(Integer id) {
 
