@@ -66,7 +66,7 @@ public class LibraryService {
     }
 
     @Transactional
-    public void returnBook(Integer bookId) {
+    public Book returnBook(Integer bookId) {
 
         Book book = getBookById(bookId);
 
@@ -80,5 +80,29 @@ public class LibraryService {
         }
 
         user.returnBook(book);
+        return book;
+    }
+
+    @Transactional
+    public Book borrowBook(Integer bookId, Integer userId) {
+
+        Book book = getBookById(bookId);
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found with ID: " + userId
+                ));
+
+        if (book.getAvailability() == Status.BORROWED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Book is already borrowed"
+            );
+        }
+
+        user.borrowBook(book);
+
+        return book;
     }
 }

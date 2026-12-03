@@ -46,5 +46,18 @@ public class BookController {
     ) {
         return libraryService.updateBook(id, updatedBook);
     }
+    @PostMapping("/{bookId}/borrow/{userId}")
+    public Book borrowBook(
+            @PathVariable Integer bookId,
+            @PathVariable Integer userId) {
+
+        return libraryService.borrowBook(bookId, userId);
+    }
+
+    @PostMapping("/{bookId}/return")
+    public Book returnBook(@PathVariable Integer bookId) {
+
+        return libraryService.returnBook(bookId);
+    }
 
 }

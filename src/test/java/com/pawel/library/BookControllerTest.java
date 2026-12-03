@@ -17,6 +17,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -170,5 +171,50 @@ class BookControllerTest {
 
         mockMvc.perform(get("/books/1"))
                 .andExpect(status().isNotFound());
+    }
+    @Test
+    void shouldBorrowBook() throws Exception {
+
+        mockMvc.perform(post("/books/1/borrow/2"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.availability").value("BORROWED"))
+                .andExpect(jsonPath("$.borrowedBy.id").value(2));
+
+        Integer userId = jdbcTemplate.queryForObject(
+                "SELECT user_id FROM books WHERE id = 1",
+                Integer.class
+        );
+
+        assertEquals(2, userId);
+    }
+    @Test
+    void shouldRejectBorrowingAlreadyBorrowedBook() throws Exception {
+
+        mockMvc.perform(post("/books/1/borrow/2"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/books/1/borrow/2"))
+                .andExpect(status().isConflict());
+    }
+    @Test
+    void shouldReturnBorrowedBook() throws Exception {
+
+        mockMvc.perform(post("/books/1/borrow/2"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/books/1/return"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.availability").value("AVAILABLE"))
+                .andExpect(jsonPath("$.borrowedBy").isEmpty());
+
+        Integer userId = jdbcTemplate.queryForObject(
+                "SELECT user_id FROM books WHERE id = 1",
+                Integer.class
+        );
+
+        assertNull(userId);
     }
 }
