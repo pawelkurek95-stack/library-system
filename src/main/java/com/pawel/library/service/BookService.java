@@ -47,7 +47,7 @@ public class LibraryService {
 
 
 
-
+    @Transactional
     public void deleteBook(Integer id) {
 
         Book book = bookRepository.findById(id)
@@ -58,6 +58,7 @@ public class LibraryService {
 
         bookRepository.delete(book);
     }
+
     @Transactional
     public Book updateBook(Integer id, Book updatedBook) {
 
