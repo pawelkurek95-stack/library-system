@@ -2,7 +2,7 @@ package com.pawel.library.controller;
 
 import com.pawel.library.Book;
 import com.pawel.library.dto.CreateBookRequest;
-import com.pawel.library.service.LibraryService;
+import com.pawel.library.service.BookService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,27 +12,27 @@ import java.util.List;
 @RequestMapping("/books")
 public class BookController {
 
-    private final LibraryService libraryService;
+    private final BookService bookService;
 
-    public BookController(LibraryService libraryService) {
-        this.libraryService = libraryService;
+    public BookController(BookService bookService) {
+        this.bookService = bookService;
     }
 
     @GetMapping
     public List<Book> getAllBooks() {
-        return libraryService.getAllBooks();
+        return bookService.getAllBooks();
     }
 
     @GetMapping("/{id}")
     public Book getBookById(@PathVariable Integer id) {
-        return libraryService.getBookById(id);
+        return bookService.getBookById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Book addBook(@RequestBody CreateBookRequest request) {
 
-        return libraryService.addBook(
+        return bookService.addBook(
                 request.title(),
                 request.author()
         );
@@ -40,7 +40,7 @@ public class BookController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteBook(@PathVariable Integer id) {
-        libraryService.deleteBook(id);
+        bookService.deleteBook(id);
     }
 
     @PutMapping("/{id}")
@@ -48,20 +48,20 @@ public class BookController {
             @PathVariable Integer id,
             @RequestBody Book updatedBook
     ) {
-        return libraryService.updateBook(id, updatedBook);
+        return bookService.updateBook(id, updatedBook);
     }
     @PostMapping("/{bookId}/borrow/{userId}")
     public Book borrowBook(
             @PathVariable Integer bookId,
             @PathVariable Integer userId) {
 
-        return libraryService.borrowBook(bookId, userId);
+        return bookService.borrowBook(bookId, userId);
     }
 
     @PostMapping("/{bookId}/return")
     public Book returnBook(@PathVariable Integer bookId) {
 
-        return libraryService.returnBook(bookId);
+        return bookService.returnBook(bookId);
     }
 
 }

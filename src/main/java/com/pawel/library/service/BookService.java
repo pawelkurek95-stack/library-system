@@ -9,20 +9,18 @@ import com.pawel.library.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 @Service
-public class LibraryService {
+public class BookService {
 
     private final BookRepository bookRepository;
     private final UserRepository userRepository;
 
-    public LibraryService(BookRepository bookRepository,
-                          UserRepository userRepository) {
+    public BookService(BookRepository bookRepository,
+                       UserRepository userRepository) {
         this.bookRepository = bookRepository;
         this.userRepository = userRepository;
     }

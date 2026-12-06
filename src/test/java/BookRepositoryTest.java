@@ -1,5 +1,5 @@
-package com.pawel.library;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
@@ -28,7 +28,7 @@ try {
 }
         finally{
             boolean result2 = service.deleteBook(book1.getId());
-            assertTrue(result2);
+    assertTrue(result2);
         }
     }
 }

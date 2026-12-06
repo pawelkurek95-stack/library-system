@@ -1,5 +1,8 @@
 package com.pawel.library;
+
 import jakarta.persistence.*;
+
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,15 +16,12 @@ public class User {
     @OneToMany(mappedBy = "borrowedBy")
     private List<Book> borrowedBooks = new ArrayList<>();
 
+
     protected User() {}
 
     public User(String name) {
         this.name = name;
-    }
 
-    public User(String name, Integer userID) {
-        this.name = name;
-        this.id = userID;
     }
 
     public String getName() {
@@ -57,6 +57,10 @@ public class User {
                 return;
             }
         }
+    }
+
+    public boolean hasBorrowedBooks() {
+        return !borrowedBooks.isEmpty();
     }
 
     public void returnBook(Book book) {
