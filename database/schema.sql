@@ -41,7 +41,8 @@ CREATE TABLE public.books (
     title character varying(255) NOT NULL,
     author character varying(255) NOT NULL,
     status public.book_status DEFAULT 'AVAILABLE'::public.book_status NOT NULL,
-    user_id integer
+    user_id integer,
+    version BIGINT NOT NULL DEFAULT 0
 );
 
 

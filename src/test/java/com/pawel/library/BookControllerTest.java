@@ -1,5 +1,7 @@
 package com.pawel.library;
-
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.*;
 import javax.sql.DataSource;
 import org.springframework.http.MediaType;
 import static org.hamcrest.Matchers.hasItem;
@@ -221,5 +223,103 @@ class BookControllerTest {
         );
 
         assertNull(userId);
+    }
+    /*
+     * Tests whether multiple users' requests can borrow the same book concurrently.
+     *
+     * ExecutorService creates a pool of worker threads so that requests
+     * can be executed concurrently rather than one after another.
+     *
+     * executor.submit() accepts a lambda (Callable), schedules it for
+     * execution and immediately returns a Future<Integer>.
+     * The Future represents the HTTP status code that will become
+     * available once the request finishes.
+     *
+     * Each Future is stored in a list without waiting for its result.
+     * CountDownLatch acts as a starting gate, blocking worker threads
+     * at await() until the main thread finishes submitting all tasks.
+     * Calling countDown() releases the workers, allowing their
+     * requests to run concurrently.
+     *
+     * We then use Future.get() to wait for each task to finish
+     * and retrieve its HTTP status code.
+     *
+     * Expected results:
+     * - 1 successful request (HTTP 200).
+     * - 9 rejected requests (HTTP 409).
+     * - Database version increases exactly once.
+     *
+     * The version check confirms that only one modification was
+     * committed to the database.
+     *
+     * Finally, we shut down the executor to clean up worker threads,
+     * even if the test fails.
+     *
+     * Note: Concurrent execution does not guarantee that every request
+     * reads the same database version. Some requests may be rejected
+     * by the availability check rather than optimistic locking.
+     */
+    @Test
+    void shouldPreventConcurrentBorrowing() throws Exception {
+
+        int numberOfRequests = 10;
+
+        ExecutorService executor =
+                Executors.newFixedThreadPool(numberOfRequests);
+
+        CountDownLatch startLatch = new CountDownLatch(1);
+
+        List<Future<Integer>> results = new ArrayList<>();
+
+        Long initialVersion = jdbcTemplate.queryForObject(
+                "SELECT version FROM books WHERE id = 1",
+                Long.class
+        );
+
+        try {
+            for (int i = 0; i < numberOfRequests; i++) {
+
+                results.add(executor.submit(() -> {
+
+                    startLatch.await();
+
+                    return mockMvc.perform(post("/books/1/borrow/2"))
+                            .andReturn()
+                            .getResponse()
+                            .getStatus();
+                }));
+            }
+
+            startLatch.countDown();
+
+            int successful = 0;
+            int conflicts = 0;
+
+            for (Future<Integer> result : results) {
+
+                int status = result.get(10, TimeUnit.SECONDS);
+
+                if (status == 200) {
+                    successful++;
+                }
+
+                if (status == 409) {
+                    conflicts++;
+                }
+            }
+
+            assertEquals(1, successful);
+            assertEquals(9, conflicts);
+
+            Long finalVersion = jdbcTemplate.queryForObject(
+                    "SELECT version FROM books WHERE id = 1",
+                    Long.class
+            );
+
+            assertEquals(initialVersion + 1, finalVersion);
+
+        } finally {
+            executor.shutdownNow();
+        }
     }
 }

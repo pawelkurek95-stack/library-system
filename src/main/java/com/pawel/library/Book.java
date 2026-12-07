@@ -3,7 +3,7 @@ package com.pawel.library;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-
+import jakarta.persistence.Version;
 @Entity
 @Table(name = "books")
 public class Book {
@@ -19,6 +19,9 @@ public class Book {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User borrowedBy;
+    @Version
+    private Long version;
+
 
     protected Book() {}
 

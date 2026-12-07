@@ -14,6 +14,7 @@ CREATE TABLE public.books (
                               author VARCHAR(255) NOT NULL,
                               status public.book_status NOT NULL DEFAULT 'AVAILABLE',
                               user_id INTEGER,
+                              version BIGINT NOT NULL DEFAULT 0,
 
                               CONSTRAINT books_user_id_fkey
                                   FOREIGN KEY (user_id)
