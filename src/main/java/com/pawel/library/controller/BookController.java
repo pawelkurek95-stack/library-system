@@ -1,6 +1,7 @@
 package com.pawel.library.controller;
 
 import com.pawel.library.Book;
+import com.pawel.library.dto.BookResponse;
 import com.pawel.library.dto.CreateBookRequest;
 import com.pawel.library.service.BookService;
 import org.springframework.http.HttpStatus;
@@ -19,15 +20,16 @@ public class BookController {
     }
 
     @GetMapping
-    public List<Book> getAllBooks() {
-        return bookService.getAllBooks();
+    public List<BookResponse> getAllBooks() {
+        return bookService.getAllBooks()
+                .stream()
+                .map(BookResponse::from)
+                .toList();
     }
-
     @GetMapping("/{id}")
-    public Book getBookById(@PathVariable Integer id) {
-        return bookService.getBookById(id);
+    public BookResponse getBookById(@PathVariable Integer id) {
+        return BookResponse.from(bookService.getBookById(id));
     }
-
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Book addBook(@RequestBody CreateBookRequest request) {

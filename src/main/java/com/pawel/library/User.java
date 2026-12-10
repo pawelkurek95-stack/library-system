@@ -15,13 +15,18 @@ public class User {
     private String name;
     @OneToMany(mappedBy = "borrowedBy")
     private List<Book> borrowedBooks = new ArrayList<>();
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Role role = Role.USER;
+    @Column(nullable = false, unique = true)
+    private String email;
 
 
     protected User() {}
 
-    public User(String name) {
+    public User(String name, String email) {
         this.name = name;
-
+        this.email = email;
     }
 
     public String getName() {
@@ -31,6 +36,12 @@ public class User {
     public Integer getId() {
         return id;
     }
+
+    public Role getRole() {return role;}
+
+
+
+    public String getEmail() {return email;}
 
     public void changeName(String newName) {
         if (newName == null || newName.isBlank()) {

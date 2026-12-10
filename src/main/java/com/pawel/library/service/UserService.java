@@ -23,13 +23,16 @@ public class UserService {
         this.userRepository = userRepository;
         this.bookRepository = bookRepository;
     }
-
-    public User addUser(String name) {
-
-        User user = new User(name);
-
-        return userRepository.save(user);
+    @Transactional
+    public User updateUser(Integer id, String name) {
+        User user = getUserById(id);
+        user.changeName(name);
+        return user;
     }
+    public User addUser(String name, String email) {
+        return userRepository.save(new User(name, email));
+    }
+
     public User getUserById(Integer id) {
 
 
@@ -53,6 +56,11 @@ public class UserService {
 
         userRepository.delete(user);
     }
+
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
     public List<Book> getBorrowedBooks(Integer userId) {
 
         getUserById(userId);

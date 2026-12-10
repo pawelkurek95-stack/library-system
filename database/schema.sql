@@ -43,6 +43,7 @@ CREATE TABLE public.books (
     status public.book_status DEFAULT 'AVAILABLE'::public.book_status NOT NULL,
     user_id integer,
     version BIGINT NOT NULL DEFAULT 0
+
 );
 
 
@@ -72,7 +73,9 @@ ALTER SEQUENCE public.books_id_seq OWNED BY public.books.id;
 
 CREATE TABLE public.users (
     id integer NOT NULL,
-    name character varying(255) NOT NULL
+    name character varying(255) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'USER',
+    CONSTRAINT users_role_check CHECK (role IN ('USER', 'ADMIN'))
 );
 
 
