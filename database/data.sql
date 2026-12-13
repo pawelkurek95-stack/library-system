@@ -1,10 +1,9 @@
-INSERT INTO public.users (name)
+INSERT INTO public.users (name, email, role)
 VALUES
-    ('James Wilson'),
-    ('Anna Kowalska'),
-    ('Michael Brown'),
-    ('Sophie Taylor');
-
+    ('James Wilson', 'james@example.com', 'ADMIN'),
+    ('Anna Kowalska', 'anna@example.com', 'USER'),
+    ('Michael Brown', 'michael@example.com', 'USER'),
+    ('Sophie Taylor', 'sophie@example.com', 'USER');
 INSERT INTO public.books (title, author)
 VALUES
     ('The Hobbit', 'J.R.R. Tolkien'),

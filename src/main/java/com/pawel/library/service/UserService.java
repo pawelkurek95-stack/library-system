@@ -2,6 +2,7 @@ package com.pawel.library.service;
 
 import com.pawel.library.Book;
 import com.pawel.library.User;
+import com.pawel.library.exception.DuplicateEmailException;
 import com.pawel.library.repository.BookRepository;
 import com.pawel.library.repository.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class UserService {
@@ -29,8 +31,18 @@ public class UserService {
         user.changeName(name);
         return user;
     }
+
     public User addUser(String name, String email) {
-        return userRepository.save(new User(name, email));
+
+        String normalizedEmail = email.strip().toLowerCase(Locale.ROOT);
+
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new DuplicateEmailException(
+                    "Email address is already registered"
+            );
+        }
+
+        return userRepository.save(new User(name, normalizedEmail));
     }
 
     public User getUserById(Integer id) {

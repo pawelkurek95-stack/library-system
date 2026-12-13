@@ -72,12 +72,13 @@ ALTER SEQUENCE public.books_id_seq OWNED BY public.books.id;
 --
 
 CREATE TABLE public.users (
-    id integer NOT NULL,
-    name character varying(255) NOT NULL,
-    role VARCHAR(20) NOT NULL DEFAULT 'USER',
-    CONSTRAINT users_role_check CHECK (role IN ('USER', 'ADMIN'))
+                              id integer NOT NULL,
+                              name character varying(255) NOT NULL,
+                              email character varying(255) NOT NULL,
+                              role VARCHAR(20) NOT NULL DEFAULT 'USER',
+                              CONSTRAINT users_role_check CHECK (role IN ('USER', 'ADMIN')),
+                              CONSTRAINT users_email_unique UNIQUE (email)
 );
-
 
 --
 -- Name: users_id_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -126,9 +127,9 @@ ALTER TABLE ONLY public.books
 --
 
 ALTER TABLE ONLY public.users
-    ADD CONSTRAINT users_pkey PRIMARY KEY (id);
-
-
+    ADD CONSTRAINT users_pkey PRIMARY KEY (id),
+    ADD CONSTRAINT users_email_normalized_check
+        CHECK (email = LOWER(TRIM(email)));
 --
 -- Name: books books_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
