@@ -1,5 +1,6 @@
 package com.pawel.library;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 
@@ -20,15 +21,21 @@ public class User {
     private Role role = Role.USER;
     @Column(nullable = false, unique = true)
     private String email;
+    @Column(name = "password_hash", nullable = false, length = 255)
+    private String passwordHash;
 
 
     protected User() {}
 
-    public User(String name, String email) {
+    public User(String name, String email, String passwordHash) {
         this.name = name;
         this.email = email;
+        this.passwordHash = passwordHash;
     }
-
+    @JsonIgnore
+    public String getPasswordHash() {
+        return passwordHash;
+    }
     public String getName() {
         return name;
     }

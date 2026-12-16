@@ -14,12 +14,14 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -116,6 +118,7 @@ class BookControllerTest {
                 .andExpect(status().isNotFound());
     }
     @Test
+    @WithMockUser
     void shouldCreateBook() throws Exception {
 
         mockMvc.perform(post("/books")
@@ -142,6 +145,7 @@ class BookControllerTest {
     }
 
     @Test
+    @WithMockUser
     void shouldUpdateBook() throws Exception {
 
         mockMvc.perform(put("/books/1")
@@ -164,6 +168,7 @@ class BookControllerTest {
         assertEquals("Updated Book", title);
     }
     @Test
+    @WithMockUser
     void shouldDeleteBook() throws Exception {
 
         mockMvc.perform(delete("/books/1"))
@@ -180,6 +185,7 @@ class BookControllerTest {
                 .andExpect(status().isNotFound());
     }
     @Test
+    @WithMockUser
     void shouldBorrowBook() throws Exception {
 
         mockMvc.perform(post("/books/1/borrow/2"))
@@ -197,6 +203,7 @@ class BookControllerTest {
         assertEquals(2, userId);
     }
     @Test
+    @WithMockUser
     void shouldRejectBorrowingAlreadyBorrowedBook() throws Exception {
 
         mockMvc.perform(post("/books/1/borrow/2"))
@@ -206,6 +213,7 @@ class BookControllerTest {
                 .andExpect(status().isConflict());
     }
     @Test
+    @WithMockUser
     void shouldReturnBorrowedBook() throws Exception {
 
         mockMvc.perform(post("/books/1/borrow/2"))
@@ -259,6 +267,8 @@ class BookControllerTest {
      * reads the same database version. Some requests may be rejected
      * by the availability check rather than optimistic locking.
      */
+
+
     @Test
     void shouldPreventConcurrentBorrowing() throws Exception {
 
@@ -283,7 +293,7 @@ class BookControllerTest {
 
                     startLatch.await();
 
-                    return mockMvc.perform(post("/books/1/borrow/2"))
+                    return mockMvc.perform(post("/books/1/borrow/2").with(user("anna@example.com").roles("USER")))
                             .andReturn()
                             .getResponse()
                             .getStatus();

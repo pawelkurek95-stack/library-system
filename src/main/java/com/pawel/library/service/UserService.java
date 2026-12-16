@@ -1,5 +1,5 @@
 package com.pawel.library.service;
-
+import org.springframework.security.crypto.password.PasswordEncoder;
 import com.pawel.library.Book;
 import com.pawel.library.User;
 import com.pawel.library.exception.DuplicateEmailException;
@@ -20,10 +20,14 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final BookRepository bookRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository,BookRepository bookRepository) {
+    public UserService(UserRepository userRepository,
+                       BookRepository bookRepository,
+                       PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.bookRepository = bookRepository;
+        this.passwordEncoder = passwordEncoder;
     }
     @Transactional
     public User updateUser(Integer id, String name) {
@@ -32,9 +36,13 @@ public class UserService {
         return user;
     }
 
-    public User addUser(String name, String email) {
+    private String normalizeEmail(String email) {
+        return email.strip().toLowerCase(Locale.ROOT);
+    }
 
-        String normalizedEmail = email.strip().toLowerCase(Locale.ROOT);
+    public User addUser(String name, String email, String password) {
+
+        String normalizedEmail = normalizeEmail(email);
 
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new DuplicateEmailException(
@@ -42,7 +50,11 @@ public class UserService {
             );
         }
 
-        return userRepository.save(new User(name, normalizedEmail));
+        String passwordHash = passwordEncoder.encode(password);
+
+        return userRepository.save(
+                new User(name, normalizedEmail, passwordHash)
+        );
     }
 
     public User getUserById(Integer id) {

@@ -28,10 +28,13 @@ public class UserController {
             @Valid @RequestBody CreateUserRequest request) {
 
         return UserResponse.from(
-                userService.addUser(request.name(), request.email())
+                userService.addUser(
+                        request.name(),
+                        request.email(),
+                        request.password()
+                )
         );
     }
-
     @PutMapping("/{id}")
     public UserResponse updateUser(
             @PathVariable Integer id,

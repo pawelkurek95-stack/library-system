@@ -76,6 +76,7 @@ CREATE TABLE public.users (
                               name character varying(255) NOT NULL,
                               email character varying(255) NOT NULL,
                               role VARCHAR(20) NOT NULL DEFAULT 'USER',
+                              password_hash character varying(255) NOT NULL,
                               CONSTRAINT users_role_check CHECK (role IN ('USER', 'ADMIN')),
                               CONSTRAINT users_email_unique UNIQUE (email)
 );
